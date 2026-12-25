@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f9f6f1">
+  <meta name="description" content="A little surprise.">
+  <title>A little surprise</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #0c1a22;
+      --muted: #394750;
+      --accent: #8565ff;
+      --line: #d9d4d1;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f9f6f1;
+      color: var(--ink);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 20px 16px;
+    }
+    main { width: min(100%, 440px); text-align: center; }
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(30px, 7vw, 40px);
+      line-height: 1.12;
+      letter-spacing: -1px;
+    }
+    .intro { color: var(--muted); margin: 0 0 22px; line-height: 1.5; }
+    .card {
+      padding: 12px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: 0 2px 8px rgba(51, 35, 30, .05);
+    }
+    video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 376 / 456;
+      object-fit: cover;
+      border-radius: 14px;
+      background: #17181c;
+    }
+    button {
+      min-width: 170px;
+      min-height: 52px;
+      margin-top: 20px;
+      padding: 14px 28px;
+      border: 0;
+      border-radius: 99px;
+      background: var(--accent);
+      color: #fff;
+      font: 600 16px/1.2 inherit;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:disabled { opacity: .6; cursor: wait; }
+    .hint { min-height: 20px; margin: 12px 0 0; color: #637078; font-size: 13px; }
+    .credit { margin: 18px auto 0; max-width: 380px; color: #6a7276; font-size: 11px; line-height: 1.45; }
+    .credit a { color: #4e5960; text-underline-offset: 2px; }
+    @media (max-height: 700px) {
+      body { padding-block: 12px; }
+      .intro { margin-bottom: 12px; }
+      .card { padding: 8px; }
+      video { max-height: 48svh; }
+      button { margin-top: 12px; }
+      .credit { margin-top: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 id="title">Can I show you something?</h1>
+    <p class="intro">A little surprise, just for you.</p>
+    <div class="card">
+      <video id="hand" playsinline webkit-playsinline disableremoteplayback disablepictureinpicture preload="auto" poster="" aria-label="A hand ready to reveal a surprise">
+        <source src="" type="video/mp4">
+        Your browser can't play this video.
+      </video>
+    </div>
+    <button id="play" type="button">Show me</button>
+    <p class="hint" id="hint" role="status" aria-live="polite"></p>
+    <p class="credit">
+      3D hand model by <a href="https://github.com/emmalieker/anatomical-hand-model" target="_blank" rel="noopener noreferrer">Emma L. D. Lieker</a>, resized and animated for this page. Licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>.
+    </p>
+  </main>
+  <script src="./poster-data.js"></script>
+  <script src="./video-part-0.js"></script>
+  <script src="./video-part-1.js"></script>
+  <script src="./video-part-2.js"></script>
+  <script>
+    const handElement = document.getElementById("hand");
+    handElement.poster = "data:image/jpeg;base64," + window.HAND_POSTER_DATA;
+    handElement.querySelector("source").src = "data:video/mp4;base64," + window.HAND_VIDEO_PARTS.join("");
+    handElement.load();
+  </script>
+  <script>
+    const video = document.getElementById('hand');
+    const button = document.getElementById('play');
+    const title = document.getElementById('title');
+    const hint = document.getElementById('hint');
+
+    button.addEventListener('click', async () => {
+      try {
+        video.currentTime = 0;
+        title.textContent = 'Wait for it...';
+        button.disabled = true;
+        hint.textContent = '';
+        await video.play();
+      } catch (error) {
+        button.disabled = false;
+        button.textContent = 'Try again';
+        hint.textContent = 'Could not play. Please try again.';
+      }
+    });
+
+    video.addEventListener('ended', () => {
+      title.textContent = 'Gotcha 😂';
+      button.disabled = false;
+      button.textContent = 'Watch again';
+    });
+
+    video.addEventListener('error', () => {
+      button.disabled = false;
+      hint.textContent = 'Could not load the animation. Please refresh.';
+    });
+  </script>
+</body>
+</html>
